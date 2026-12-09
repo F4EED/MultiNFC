@@ -173,7 +173,7 @@ private fun NfcPanel(viewModel: ShareViewModel, nfcOff: Boolean, onEnableNfc: ()
             text = when {
                 viewModel.status != null -> viewModel.status!!
                 viewModel.mode == NfcMode.EMIT ->
-                    "Écran allumé. L'autre téléphone ouvre Reçues, puis les deux se touchent."
+                    "Gardez cet écran allumé. L'autre téléphone n'a pas besoin de multiNFC : NFC activé, écran déverrouillé, puis les deux se touchent. Il propose d'enregistrer le contact."
                 else -> "Posez un badge NFC vierge ou réinscriptible au dos du téléphone."
             },
             textAlign = TextAlign.Center,

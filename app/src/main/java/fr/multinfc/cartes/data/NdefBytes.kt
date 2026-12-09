@@ -3,7 +3,7 @@ package fr.multinfc.cartes.data
 import java.io.ByteArrayOutputStream
 
 object NdefBytes {
-    const val MIME = "text/vcard"
+    const val MIME = "text/x-vcard"
 
     fun mimeMessage(mime: String, payload: ByteArray): ByteArray {
         val type = mime.toByteArray(Charsets.US_ASCII)

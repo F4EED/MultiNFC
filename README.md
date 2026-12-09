@@ -4,9 +4,9 @@ Application Android pour créer plusieurs cartes de visite et les partager **sur
 
 ## Télécharger
 
-Version **1.0.0**.
+Version **1.1.0**.
 
-[Télécharger multiNFC-1.0.0.apk](https://github.com/F4EED/MultiNFC/releases/latest/download/multiNFC-1.0.0.apk)
+[Télécharger multiNFC-1.1.0.apk](https://github.com/F4EED/MultiNFC/releases/latest/download/multiNFC-1.1.0.apk)
 
 L’archive est aussi sur la page [Releases](https://github.com/F4EED/MultiNFC/releases). Android 8.0 ou plus est requis. À la première installation, autoriser cette source. Une version suivante, signée avec la même clé, se pose par-dessus l’application déjà installée.
 
@@ -66,10 +66,10 @@ En NFC, deux usages :
 
 | Mode | Ce téléphone | L’autre côté |
 | --- | --- | --- |
-| Téléphone | Écran allumé, mode **Téléphone** | multiNFC ouvert sur **Reçues**, téléphones dos à dos |
+| Téléphone | Écran allumé et déverrouillé, mode **Téléphone** | NFC activé, écran déverrouillé. multiNFC n'est pas nécessaire : le téléphone propose d'enregistrer le contact |
 | Badge | Mode **Badge**, tag vierge ou réinscriptible au dos | Lecture du tag par multiNFC ou par une application NFC |
 
-Le téléphone émetteur se comporte comme un tag NFC Forum de type 4 et expose un message NDEF `text/vcard`. Android Beam n’existe plus : le téléphone qui reçoit doit être en mode lecteur, ce que fait l’onglet **Reçues**.
+Le téléphone émetteur se comporte comme un tag NFC Forum de type 4 et expose un message NDEF `text/x-vcard`. L’autre téléphone le lit avec son propre NFC, sans installer multiNFC, et propose d’enregistrer le contact. L’onglet **Reçues** sert à ranger dans multiNFC une carte lue sur un badge, ou émise par un autre téléphone.
 
 Le QR code reprend la même vCard. Il est calculé sur l’appareil (ZXing), sans appel réseau.
 

@@ -73,7 +73,7 @@ fun ReceivedScreen() {
         item {
             ScreenHeading(
                 title = "Reçues",
-                subtitle = "Approchez un téléphone qui émet une carte, ou un badge déjà gravé.",
+                subtitle = "Pour garder une carte dans multiNFC : lisez un badge, ou un téléphone qui émet.",
             )
         }
         item {

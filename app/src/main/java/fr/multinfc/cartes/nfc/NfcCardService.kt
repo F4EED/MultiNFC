@@ -8,7 +8,7 @@ import kotlin.math.min
 
 /**
  * Émule un tag NFC Forum Type 4 en lecture seule.
- * L'autre téléphone, en mode lecteur, récupère la vCard de la carte active.
+ * L'autre téléphone lit ce tag avec son NFC et propose d'enregistrer le contact.
  */
 class NfcCardService : HostApduService() {
     private var selected = Selected.NONE

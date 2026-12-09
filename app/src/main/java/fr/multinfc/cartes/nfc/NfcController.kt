@@ -4,6 +4,7 @@ import android.app.Activity
 import android.nfc.NdefMessage
 import android.nfc.NfcAdapter
 import android.nfc.cardemulation.CardEmulation
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -31,6 +32,7 @@ class NfcController(
     private val adapter: NfcAdapter? = NfcAdapter.getDefaultAdapter(activity)
     private val main = Handler(Looper.getMainLooper())
     private var mode = NfcMode.EMIT
+    private var listenOnly = false
     private var lastSignature = ""
     private var lastAt = 0L
 
@@ -48,6 +50,7 @@ class NfcController(
         when (mode) {
             NfcMode.EMIT -> {
                 stopReader(nfc)
+                listenAsCard(nfc)
                 val emulation = CardEmulation.getInstance(nfc)
                 val component = android.content.ComponentName(activity, NfcCardService::class.java)
                 val started = runCatching { emulation.setPreferredService(activity, component) }.getOrDefault(false)
@@ -60,6 +63,7 @@ class NfcController(
                 )
             }
             NfcMode.WRITE, NfcMode.RECEIVE -> {
+                restoreDiscovery(nfc)
                 runCatching { CardEmulation.getInstance(nfc).unsetPreferredService(activity) }
                 val flags = NfcAdapter.FLAG_READER_NFC_A or
                     NfcAdapter.FLAG_READER_NFC_B or
@@ -77,8 +81,28 @@ class NfcController(
 
     fun stop() {
         val nfc = adapter ?: return
+        restoreDiscovery(nfc)
         runCatching { CardEmulation.getInstance(nfc).unsetPreferredService(activity) }
         stopReader(nfc)
+    }
+
+    private fun listenAsCard(nfc: NfcAdapter) {
+        listenOnly = false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        val started = runCatching {
+            nfc.setDiscoveryTechnology(
+                activity,
+                NfcAdapter.FLAG_READER_DISABLE,
+                NfcAdapter.FLAG_LISTEN_NFC_PASSIVE_A or NfcAdapter.FLAG_LISTEN_NFC_PASSIVE_B,
+            )
+        }.isSuccess
+        listenOnly = started
+    }
+
+    private fun restoreDiscovery(nfc: NfcAdapter) {
+        if (!listenOnly || Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        listenOnly = false
+        runCatching { nfc.resetDiscoveryTechnology(activity) }
     }
 
     private fun stopReader(nfc: NfcAdapter) {
