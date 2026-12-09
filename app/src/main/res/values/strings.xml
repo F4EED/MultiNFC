@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">multiNFC</string>
+    <string name="hce_description">Partage de carte de visite multiNFC</string>
+    <string name="hce_group">Carte de visite NFC</string>
+</resources>
