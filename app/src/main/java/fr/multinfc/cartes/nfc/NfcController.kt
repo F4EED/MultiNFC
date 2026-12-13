@@ -63,25 +63,40 @@ class NfcController(
                 )
             }
             NfcMode.WRITE, NfcMode.RECEIVE -> {
-                restoreDiscovery(nfc)
+                stopReader(nfc)
+                releaseListenMode(nfc)
                 runCatching { CardEmulation.getInstance(nfc).unsetPreferredService(activity) }
-                val flags = NfcAdapter.FLAG_READER_NFC_A or
+                val polling = NfcAdapter.FLAG_READER_NFC_A or
                     NfcAdapter.FLAG_READER_NFC_B or
-                    NfcAdapter.FLAG_READER_NFC_F or
-                    NfcAdapter.FLAG_READER_NFC_V or
-                    NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
-                val options = Bundle().apply {
-                    putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY, 300)
+                    NfcAdapter.FLAG_READER_NFC_F
+                val flags = if (mode == NfcMode.RECEIVE) {
+                    polling or NfcAdapter.FLAG_READER_NFC_V or NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK
+                } else {
+                    polling
                 }
-                nfc.enableReaderMode(activity, { tag -> handleTag(tag) }, flags, options)
-                onEvent(if (mode == NfcMode.WRITE) NfcEvent.WaitingWrite else NfcEvent.WaitingRead)
+                val options = Bundle().apply {
+                    putInt(
+                        NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY,
+                        if (mode == NfcMode.WRITE) 2500 else 300,
+                    )
+                }
+                val started = runCatching {
+                    nfc.enableReaderMode(activity, { tag -> handleTag(tag) }, flags, options)
+                }.isSuccess
+                onEvent(
+                    when {
+                        !started -> NfcEvent.Failed("Impossible d'activer la lecture des tags NFC.")
+                        mode == NfcMode.WRITE -> NfcEvent.WaitingWrite
+                        else -> NfcEvent.WaitingRead
+                    },
+                )
             }
         }
     }
 
     fun stop() {
         val nfc = adapter ?: return
-        restoreDiscovery(nfc)
+        releaseListenMode(nfc)
         runCatching { CardEmulation.getInstance(nfc).unsetPreferredService(activity) }
         stopReader(nfc)
     }
@@ -99,9 +114,9 @@ class NfcController(
         listenOnly = started
     }
 
-    private fun restoreDiscovery(nfc: NfcAdapter) {
-        if (!listenOnly || Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+    private fun releaseListenMode(nfc: NfcAdapter) {
         listenOnly = false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
         runCatching { nfc.resetDiscoveryTechnology(activity) }
     }
 
@@ -132,7 +147,8 @@ class NfcController(
             is TagOutcome.Failure -> "fail:${outcome.message}"
         }
         val now = System.currentTimeMillis()
-        if (signature == lastSignature && now - lastAt < 2500) return
+        val quietPeriod = if (outcome is TagOutcome.Failure) 700L else 2500L
+        if (signature == lastSignature && now - lastAt < quietPeriod) return
         lastSignature = signature
         lastAt = now
         val event = when (outcome) {

@@ -17,10 +17,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -57,6 +59,7 @@ fun HomeScreen(
     onCreate: (CardCategory) -> Unit,
     onEdit: (Long) -> Unit,
     onShare: () -> Unit,
+    onAbout: () -> Unit,
 ) {
     val viewModel: CardsViewModel = activityViewModel()
     val shareViewModel: ShareViewModel = activityViewModel()
@@ -87,10 +90,19 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                ScreenHeading(
-                    title = "Cartes",
-                    subtitle = "Personnelles, professionnelles et associatives, sur cet appareil.",
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    ScreenHeading(
+                        title = "Cartes",
+                        subtitle = "Personnelles, professionnelles et associatives, sur cet appareil.",
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = onAbout) {
+                        Icon(Icons.Filled.Info, contentDescription = "À propos")
+                    }
+                }
                 Spacer(Modifier.height(14.dp))
                 ChoiceRow(
                     options = listOf("Toutes") + CardCategory.entries.map { it.title },

@@ -22,6 +22,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import fr.multinfc.cartes.data.CardCategory
+import fr.multinfc.cartes.ui.about.AboutScreen
 import fr.multinfc.cartes.ui.edit.EditCardScreen
 import fr.multinfc.cartes.ui.home.HomeScreen
 import fr.multinfc.cartes.ui.received.ReceivedScreen
@@ -30,6 +31,7 @@ import fr.multinfc.cartes.ui.share.ShareScreen
 private const val HOME = "home"
 private const val SHARE = "share"
 private const val RECEIVED = "received"
+private const val ABOUT = "about"
 
 @Composable
 fun MultiNfcApp() {
@@ -77,6 +79,7 @@ fun MultiNfcApp() {
                     },
                     onEdit = { id -> nav.navigate("edit/$id") },
                     onShare = { nav.openTab(SHARE) },
+                    onAbout = { nav.navigate(ABOUT) },
                 )
             }
             composable(SHARE) {
@@ -84,6 +87,9 @@ fun MultiNfcApp() {
             }
             composable(RECEIVED) {
                 ReceivedScreen()
+            }
+            composable(ABOUT) {
+                AboutScreen(onBack = { nav.popBackStack() })
             }
             composable(
                 route = "edit/{id}?category={category}",

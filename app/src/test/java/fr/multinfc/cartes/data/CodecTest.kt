@@ -85,6 +85,25 @@ class NdefBytesTest {
     }
 
     @Test
+    fun tlvUsesShortLengthThenTerminator() {
+        val tlv = NdefBytes.ndefTlv(byteArrayOf(0x01, 0x02))
+        assertEquals(0x03, tlv[0].toInt() and 0xFF)
+        assertEquals(2, tlv[1].toInt() and 0xFF)
+        assertEquals(0xFE, tlv.last().toInt() and 0xFF)
+        assertEquals(5, tlv.size)
+    }
+
+    @Test
+    fun tlvUsesThreeByteLengthAbove254() {
+        val tlv = NdefBytes.ndefTlv(ByteArray(255) { 0x11 })
+        assertEquals(0x03, tlv[0].toInt() and 0xFF)
+        assertEquals(0xFF, tlv[1].toInt() and 0xFF)
+        assertEquals(0x00, tlv[2].toInt() and 0xFF)
+        assertEquals(0xFF, tlv[3].toInt() and 0xFF)
+        assertEquals(0xFE, tlv.last().toInt() and 0xFF)
+    }
+
+    @Test
     fun longPayloadUsesFourByteLength() {
         val message = NdefBytes.mimeMessage("text/vcard", ByteArray(300) { 'A'.code.toByte() })
         assertEquals(0xC2, message[0].toInt() and 0xFF)

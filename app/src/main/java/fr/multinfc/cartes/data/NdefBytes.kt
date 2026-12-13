@@ -25,6 +25,21 @@ object NdefBytes {
         return out.toByteArray()
     }
 
+    fun ndefTlv(message: ByteArray): ByteArray {
+        val length = message.size
+        val prefix = if (length < 255) {
+            byteArrayOf(0x03, length.toByte())
+        } else {
+            byteArrayOf(
+                0x03,
+                0xFF.toByte(),
+                ((length ushr 8) and 0xFF).toByte(),
+                (length and 0xFF).toByte(),
+            )
+        }
+        return prefix + message + byteArrayOf(0xFE.toByte())
+    }
+
     fun type4File(ndefMessage: ByteArray): ByteArray {
         require(ndefMessage.size <= 0xFFFE)
         val size = ndefMessage.size

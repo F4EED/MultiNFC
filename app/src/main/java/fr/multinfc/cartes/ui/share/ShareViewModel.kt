@@ -77,7 +77,7 @@ class ShareViewModel(app: Application) : AndroidViewModel(app) {
             NfcEvent.Unavailable -> show("Cet appareil n'a pas de puce NFC.", error = true)
             NfcEvent.Disabled -> show("Le NFC est désactivé.", error = true)
             NfcEvent.Emitting, NfcEvent.WaitingWrite, NfcEvent.WaitingRead -> show(null, error = false)
-            NfcEvent.Written -> show("Carte gravée sur le tag.", error = false)
+            NfcEvent.Written -> show("La carte est enregistrée sur le tag.", error = false)
             is NfcEvent.Failed -> show(event.message, error = true)
             is NfcEvent.Received -> Unit
         }

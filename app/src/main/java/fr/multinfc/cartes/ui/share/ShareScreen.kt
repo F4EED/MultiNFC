@@ -161,7 +161,7 @@ private fun NfcPanel(viewModel: ShareViewModel, nfcOff: Boolean, onEnableNfc: ()
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SegmentedControl(
-            options = listOf("Téléphone", "Badge"),
+            options = listOf("Téléphone", "Tag NFC"),
             selected = if (viewModel.mode == NfcMode.EMIT) 0 else 1,
             onSelect = { viewModel.selectMode(if (it == 0) NfcMode.EMIT else NfcMode.WRITE) },
         )
@@ -174,7 +174,7 @@ private fun NfcPanel(viewModel: ShareViewModel, nfcOff: Boolean, onEnableNfc: ()
                 viewModel.status != null -> viewModel.status!!
                 viewModel.mode == NfcMode.EMIT ->
                     "Gardez cet écran allumé. L'autre téléphone n'a pas besoin de multiNFC : NFC activé, écran déverrouillé, puis les deux se touchent. Il propose d'enregistrer le contact."
-                else -> "Posez un badge NFC vierge ou réinscriptible au dos du téléphone."
+                else -> "Maintenez la carte ou le tag NFC au dos du téléphone, sans bouger, jusqu'à la confirmation. Un tag vierge est formaté automatiquement."
             },
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
